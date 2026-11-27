@@ -41,3 +41,11 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Check the deployed site
+        run: |
+          for attempt in 1 2 3; do
+            ./check-links.sh --live --base "${{ steps.deployment.outputs.page_url }}" && exit 0
+            echo "attempt $attempt failed; waiting for Pages to settle"
+            sleep 15
+          done
+          exit 1

@@ -52,6 +52,9 @@ ANCHOR = re.compile(r"<a\b[^>]*>", re.I)
 HREF = re.compile(r'\bhref\s*=\s*"([^"]*)"', re.I)
 HAS_DOWNLOAD = re.compile(r"(?<![-_\w])download(?![\w-])", re.I)
 SKIP = ("#", "mailto:", "tel:", "javascript:", "http://", "https://", "//")
+# Build output is a copy of the page: walking it would check `_site/assets/...`,
+# which is exactly what the deploy job stages before it runs this.
+PRUNE = {".git", "_site"}
 
 
 def pages_base_from_origin():
@@ -78,9 +81,8 @@ def digest(path):
 
 published = sorted(f for f in os.listdir(os.path.join(site, files)) if f.lower().endswith(".pdf"))
 anchors, root_abs = [], []
-for dirpath, _, names in os.walk(site):
-    if os.sep + ".git" in dirpath:
-        continue
+for dirpath, dirs, names in os.walk(site):
+    dirs[:] = sorted(d for d in dirs if d not in PRUNE)
     for name in sorted(names):
         if not HTML.search(name):
             continue
